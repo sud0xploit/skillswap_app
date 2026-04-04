@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:skillswap_app/screens/home_screen.dart';
 import '../services/api_service.dart';
 import 'signup_screen.dart';
+import 'home_screen.dart';
+import 'onboarding_step1.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
   @override
-  _LoginScreenState createState() => _LoginScreenState();
+  State<LoginScreen> createState() => _LoginScreenState();
 }
 
 class _LoginScreenState extends State<LoginScreen> {
@@ -18,55 +19,78 @@ class _LoginScreenState extends State<LoginScreen> {
   bool obscurePassword = true;
 
   void loginUser() async {
+    if (email.text.isEmpty || password.text.isEmpty) {
+      showMsg("Please enter email and password");
+      return;
+    }
+
     setState(() => isLoading = true);
 
-    var res = await ApiService.login(email.text, password.text);
+    var res = await ApiService.login(
+      email.text,
+      password.text,
+    );
 
     setState(() => isLoading = false);
 
     if (res["status"] == "success") {
-  Navigator.pushReplacement(
-    context,
-    MaterialPageRoute(
-      builder: (_) => HomeScreen(user: res["user"]),
-    ),
-  );
-}else {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(res["message"])));
+      // 🔥 CHECK ONBOARDING
+      if (res["onboarding_completed"] == 1) {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (_) => HomeScreen(user: res["user"]),
+          ),
+        );
+      } else {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (_) => OnboardingStep1(user: res["user"]),
+          ),
+        );
+      }
+    } else {
+      showMsg(res["message"]);
     }
+  }
+
+  void showMsg(String msg) {
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(msg)));
   }
 
   @override
   Widget build(BuildContext context) {
-    Color primary = Color(0xFF5B5B8A);
+    Color primary = const Color(0xFF5B5B8A);
 
     return Scaffold(
-      backgroundColor: Color.fromARGB(255, 103, 26, 170),
+      backgroundColor: const Color(0xFFF5F5F7),
       body: SafeArea(
         child: SingleChildScrollView(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 24),
             child: Column(
               children: [
-                SizedBox(height: 40),
+                const SizedBox(height: 40),
 
-                // 🌙 Dark mode icon (UI only)
-                Align(
+                // 🌙 icon
+                const Align(
                   alignment: Alignment.topRight,
-                  child: Icon(Icons.nightlight_round, color: Colors.black54),
+                  child: Icon(Icons.nightlight_round),
                 ),
 
-                SizedBox(height: 20),
+                const SizedBox(height: 20),
 
-                // 🔁 Circle Icon
+                // 🔁 icon
                 CircleAvatar(
                   radius: 45,
-                  backgroundColor: Color.fromARGB(255, 165, 165, 240),
-                  child: Icon(Icons.swap_horiz, size: 40, color: primary),
+                  backgroundColor: const Color(0xFFE6E6F0),
+                  child: Icon(Icons.swap_horiz,
+                      size: 40, color: primary),
                 ),
 
-                SizedBox(height: 20),
+                const SizedBox(height: 20),
 
                 // Title
                 Text(
@@ -74,46 +98,41 @@ class _LoginScreenState extends State<LoginScreen> {
                   style: TextStyle(
                     fontSize: 24,
                     fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                    color: primary,
                   ),
                 ),
 
-                SizedBox(height: 5),
+                const SizedBox(height: 5),
 
-                Text(
-                  "Welcome back!",
-                  style: TextStyle(color: const Color.fromARGB(255, 182, 180, 180)),
-                ),
+                const Text("Welcome back!"),
 
-                SizedBox(height: 40),
+                const SizedBox(height: 40),
 
-                // 📧 Email Field
+                // 📧 Email
                 TextField(
                   controller: email,
                   decoration: InputDecoration(
-                    prefixIcon: Icon(Icons.email_outlined),
+                    prefixIcon: const Icon(Icons.email_outlined),
                     hintText: "Email",
                     filled: true,
                     fillColor: Colors.white,
-                    contentPadding: EdgeInsets.symmetric(vertical: 18),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(16),
                     ),
                   ),
                 ),
 
-                SizedBox(height: 20),
+                const SizedBox(height: 20),
 
-                // 🔒 Password Field
+                // 🔒 Password
                 TextField(
                   controller: password,
                   obscureText: obscurePassword,
                   decoration: InputDecoration(
-                    prefixIcon: Icon(Icons.lock_outline),
+                    prefixIcon: const Icon(Icons.lock_outline),
                     hintText: "Password",
                     filled: true,
                     fillColor: Colors.white,
-                    contentPadding: EdgeInsets.symmetric(vertical: 18),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(16),
                     ),
@@ -130,11 +149,11 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 ),
 
-                SizedBox(height: 30),
+                const SizedBox(height: 30),
 
-                // 🔘 Login Button
+                // 🔘 Button
                 isLoading
-                    ? CircularProgressIndicator()
+                    ? const CircularProgressIndicator()
                     : SizedBox(
                         width: double.infinity,
                         height: 55,
@@ -142,29 +161,32 @@ class _LoginScreenState extends State<LoginScreen> {
                           onPressed: loginUser,
                           style: ElevatedButton.styleFrom(
                             backgroundColor: primary,
-                            foregroundColor: Colors.white,
-                            textStyle: TextStyle(fontSize: 16),
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(16),
+                              borderRadius:
+                                  BorderRadius.circular(16),
                             ),
                           ),
-                          child: Text("Login"),
+                          child: const Text(
+                            "Login",
+                            style: TextStyle(fontSize: 16),
+                          ),
                         ),
                       ),
 
-                SizedBox(height: 20),
+                const SizedBox(height: 20),
 
-                // 🔗 Signup Link
+                // 🔗 Signup
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Text("Don't have an account? "),
+                    const Text("Don't have an account? "),
                     GestureDetector(
                       onTap: () {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-                              builder: (_) => SignupScreen()),
+                            builder: (_) => const SignupScreen(),
+                          ),
                         );
                       },
                       child: Text(
@@ -178,7 +200,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   ],
                 ),
 
-                SizedBox(height: 10),               
+                const SizedBox(height: 10),
               ],
             ),
           ),

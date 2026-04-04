@@ -1,43 +1,52 @@
 import 'package:flutter/material.dart';
+import 'package:skillswap_app/screens/swap_request_screen.dart';
 import '../services/api_service.dart';
+import 'profile_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   final Map user;
 
   const HomeScreen({super.key, required this.user});
+
   @override
-  _HomeScreenState createState() => _HomeScreenState();
+  State<HomeScreen> createState() => _HomeScreenState();
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  List skills = [];
+  List users = [];
   bool isLoading = true;
+  TextEditingController searchController = TextEditingController();
 
   @override
   void initState() {
     super.initState();
-    fetchSkills();
+    fetchUsers();
   }
 
-  void fetchSkills() async {
-    var data = await ApiService.getSkills();
-    setState(() {
-      skills = data;
-      isLoading = false;
-    });
-  }
+  // 🔥 Fetch users from API
+  void fetchUsers([String search = ""]) async {
+  var data = await ApiService.getUsers(
+    widget.user['id'].toString(),
+    search,
+  );
+
+  setState(() {
+    users = data;
+    isLoading = false;
+  });
+}
 
   @override
   Widget build(BuildContext context) {
-    Color primary = Color(0xFF5B5B8A);
+    Color primary = const Color(0xFF5B5B8A);
 
     return Scaffold(
-      backgroundColor: Color(0xFFF5F5F7),
+      backgroundColor: const Color(0xFFF5F5F7),
       body: isLoading
-          ? Center(child: CircularProgressIndicator())
+          ? const Center(child: CircularProgressIndicator())
           : SafeArea(
               child: Padding(
-                padding: EdgeInsets.all(16),
+                padding: const EdgeInsets.all(16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -45,36 +54,52 @@ class _HomeScreenState extends State<HomeScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Icon(Icons.nightlight_round),
+                        const Icon(Icons.nightlight_round),
                         Row(
                           children: [
-                            Icon(Icons.notifications_none),
-                            SizedBox(width: 10),
-                            CircleAvatar(
-                              backgroundColor: primary,
-                              child: Icon(Icons.person, color: Colors.white),
+                            const Icon(Icons.notifications_none),
+                            const SizedBox(width: 10),
+                            GestureDetector(
+                              onTap: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => ProfileScreen(user: widget.user),
+                                  ),
+                                );
+                              },
+                              child: CircleAvatar(
+                                backgroundColor: primary,
+                                child: const Icon(Icons.person,
+                                    color: Colors.white),
+                              ),
                             )
                           ],
                         )
                       ],
                     ),
 
-                    SizedBox(height: 20),
+                    const SizedBox(height: 20),
 
                     // 👋 Greeting
                     Text(
                       "Hello, ${widget.user['name']} 👋",
-                      style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+                      style: const TextStyle(
+                          fontSize: 22, fontWeight: FontWeight.bold),
                     ),
-                    Text("What skill will you explore today?"),
+                    const Text("Find people to swap skills with"),
 
-                    SizedBox(height: 20),
+                    const SizedBox(height: 20),
 
-                    // 🔍 Search
+                    // 🔍 Search Bar
                     TextField(
+                      controller: searchController,
+                      onChanged: (value) {
+                        fetchUsers(value); // 🔥 live search
+                      },
                       decoration: InputDecoration(
-                        hintText: "Search for skills...",
-                        prefixIcon: Icon(Icons.search),
+                        hintText: "Search skills or users...",
+                        prefixIcon: const Icon(Icons.search),
                         filled: true,
                         fillColor: Colors.white,
                         border: OutlineInputBorder(
@@ -83,37 +108,26 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ),
 
-                    SizedBox(height: 20),
+                    const SizedBox(height: 20),
 
-                    // 🔥 Categories (Static UI)
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        buildCategory("Technology", Colors.blue),
-                        buildCategory("Creative", Colors.purple),
-                        buildCategory("Business", Colors.orange),
-                        buildCategory("Health", Colors.green),
-                      ],
-                    ),
-
-                    SizedBox(height: 20),
-
-                    Text(
-                      "Popular Skills",
+                    const Text(
+                      "Available Users",
                       style:
                           TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                     ),
 
-                    SizedBox(height: 10),
+                    const SizedBox(height: 10),
 
-                    // 📜 Skill List
+                    // 📜 Users List
                     Expanded(
-                      child: ListView.builder(
-                        itemCount: skills.length,
-                        itemBuilder: (context, index) {
-                          return buildCard(skills[index]);
-                        },
-                      ),
+                      child: users.isEmpty
+                          ? const Center(child: Text("No users found"))
+                          : ListView.builder(
+                              itemCount: users.length,
+                              itemBuilder: (context, index) {
+                                return buildUserCard(users[index]);
+                              },
+                            ),
                     )
                   ],
                 ),
@@ -122,84 +136,82 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget buildCategory(String name, Color color) {
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      decoration: BoxDecoration(
-        color: color.withOpacity(0.2),
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Text(name),
-    );
-  }
-
-  Widget buildCard(dynamic skill) {
-    Color primary = Color(0xFF5B5B8A);
+  // 🔥 User Card UI
+  Widget buildUserCard(dynamic user) {
+    Color primary = const Color(0xFF5B5B8A);
 
     return Container(
-      margin: EdgeInsets.only(bottom: 15),
-      padding: EdgeInsets.all(14),
+      margin: const EdgeInsets.only(bottom: 15),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 4)],
+        boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 4)],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // 👤 Name
           Text(
-            skill["skill_name"],
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-          ),
-          Text("by ${skill["creator_name"]}"),
-
-          SizedBox(height: 8),
-
-          Text(
-            skill["description"] ?? "",
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
+            user["name"] ?? "No name",
+            style: const TextStyle(
+                fontSize: 16, fontWeight: FontWeight.bold),
           ),
 
-          SizedBox(height: 10),
+          // 📍 Location
+          Text(user["location"] ?? "No location"),
 
-          Row(
-            children: [
-              Icon(Icons.star, color: Colors.orange, size: 16),
-              Text(skill["rating"].toString()),
+          const SizedBox(height: 8),
 
-              SizedBox(width: 10),
+          // 🧠 Skills
+       Column(
+  crossAxisAlignment: CrossAxisAlignment.start,
+  children: [
+    Text(
+      "Offers: ${user["skills_offer"] ?? "None"}",
+      style: TextStyle(fontSize: 13),
+    ),
+    SizedBox(height: 4),
+    Text(
+      "Wants: ${user["skills_learn"] ?? "None"}",
+      style: TextStyle(fontSize: 13, color: Colors.grey),
+    ),
 
-              Container(
-                padding: EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  color: Colors.grey[200],
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Text(skill["level"]),
-              ),
+    SizedBox(height: 12),
 
-              Spacer(),
-
-              Text("${skill["coins"]} coins"),
-            ],
+    // 🔥 REQUEST SWAP BUTTON
+    SizedBox(
+      width: double.infinity,
+      child: ElevatedButton(
+       onPressed: () {
+  Navigator.push(
+    context,
+    MaterialPageRoute(
+      builder: (_) => SwapRequestScreen(
+        user: widget.user,
+        otherUser: user,
+        skill: user["skills_offer"], // 🔥 send skills
+      ),
+    ),
+  );
+},
+        style: ElevatedButton.styleFrom(
+          backgroundColor: Color(0xFF5B5B8A),
+          padding: EdgeInsets.symmetric(vertical: 14),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
           ),
+        ),
+        
+        child: Text(
+          "Request Swap",
+          style: TextStyle(color: Colors.white),
+        ),
+      ),
+    )
+  ],
+)
 
-          SizedBox(height: 10),
-
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              onPressed: () {},
-              style: ElevatedButton.styleFrom(
-                backgroundColor: primary,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-              child: Text("Request Swap"),
-            ),
-          )
         ],
       ),
     );
