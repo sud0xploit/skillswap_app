@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/api_service.dart';
+import 'chat_screen.dart';
 
 class IncomingRequestsScreen extends StatefulWidget {
   final Map user;
@@ -64,25 +65,44 @@ class _IncomingRequestsScreenState extends State<IncomingRequestsScreen> {
                             Text("Status: ${r["status"]}"),
 
                             SizedBox(height: 10),
+          if (r["status"] == "pending")
+            Row(
+              children: [
+                ElevatedButton(
+                            onPressed: () async {
+  await ApiService.updateSwapStatus(
+      r["id"].toString(), "accepted");
 
-                            if (r["status"] == "pending")
-                              Row(
-                                children: [
-                                  ElevatedButton(
-                                    onPressed: () =>
-                                        updateStatus(r["id"], "accepted"),
-                                    child: Text("Accept"),
-                                  ),
-                                  SizedBox(width: 10),
-                                  ElevatedButton(
-                                    onPressed: () =>
-                                        updateStatus(r["id"], "rejected"),
-                                    style: ElevatedButton.styleFrom(
-                                        backgroundColor: Colors.red),
-                                    child: Text("Reject"),
-                                  ),
-                                ],
-                              )
+  setState(() {
+    requests.removeWhere((item) => item["id"] == r["id"]);
+  });
+
+  await Navigator.push(
+    context,
+    MaterialPageRoute(
+      builder: (_) => ChatScreen(
+        currentUser: widget.user,
+        otherUser: {
+          "id": r["sender_id"],
+          "name": r["sender_name"],
+        },
+        swapId: r["id"].toString(),
+      ),
+    ),
+  );
+},
+ child: Text("Accept")
+                  ),
+                SizedBox(width: 10),
+                ElevatedButton(
+                  onPressed: () =>
+                      updateStatus(r["id"], "rejected"),
+                  style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.red),
+                  child: Text("Reject"),
+                ),
+              ],
+            )
                           ],
                         ),
                       ),

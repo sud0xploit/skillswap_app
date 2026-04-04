@@ -203,6 +203,45 @@ class ApiService {
     }
   }
 
+
+
+
+
+// 🔹 GET MESSAGES
+static Future<List<dynamic>> getMessages(String swapId) async {
+  final res = await http.get(
+    Uri.parse("${baseUrl}get_messages.php?swap_id=$swapId"),
+  );
+
+  return jsonDecode(res.body)["data"];
+}
+
+// 🔹 SEND MESSAGE
+static Future sendMessage(
+    String swapId, String senderId, String message) async {
+  await http.post(
+    Uri.parse("${baseUrl}send_message.php"),
+    body: {
+      "swap_id": swapId,
+      "sender_id": senderId,
+      "message": message,
+    },
+  );
+}
+
+
+
+
+static Future<List<dynamic>> getChats(String userId) async {
+  final res = await http.get(
+    Uri.parse("${baseUrl}get_chats.php?user_id=$userId"),
+  );
+
+  return jsonDecode(res.body)["data"] ?? [];
+}
+
+
+
   // ===========================
   // 🔹 ERROR FORMAT
   // ===========================

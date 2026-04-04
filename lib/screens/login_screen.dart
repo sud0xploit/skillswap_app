@@ -3,7 +3,7 @@ import '../services/api_service.dart';
 import 'signup_screen.dart';
 import 'home_screen.dart';
 import 'onboarding_step1.dart';
-
+import 'main_screen.dart';
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -37,11 +37,11 @@ class _LoginScreenState extends State<LoginScreen> {
       // 🔥 CHECK ONBOARDING
       if (res["onboarding_completed"] == 1) {
         Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(
-            builder: (_) => HomeScreen(user: res["user"]),
-          ),
-        );
+  context,
+  MaterialPageRoute(
+    builder: (_) => MainScreen(user: res["user"]),
+  ),
+);
       } else {
         Navigator.pushReplacement(
           context,
