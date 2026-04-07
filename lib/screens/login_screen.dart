@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/api_service.dart';
 import 'signup_screen.dart';
-import 'home_screen.dart';
 import 'onboarding_step1.dart';
 import 'main_screen.dart';
 class LoginScreen extends StatefulWidget {
@@ -168,7 +167,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                           child: const Text(
                             "Login",
-                            style: TextStyle(fontSize: 16),
+                            style: TextStyle(fontSize: 16,color: Colors.white),
                           ),
                         ),
                       ),

@@ -5,7 +5,7 @@ class ApiService {
   // ===========================
   // 🔹 BASE URL
   // ===========================
-  static const String baseUrl = "http://192.168.132.227/skillswap_api/";
+  static const String baseUrl = "http://192.168.23.227/skillswap_api/";
 
   // ===========================
   // 🔹 SIGNUP API

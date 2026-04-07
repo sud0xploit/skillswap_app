@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:skillswap_app/screens/chat_list_screen.dart';
 import 'home_screen.dart';
-import 'incoming_requests_screen.dart';
 import 'profile_screen.dart';
 
 class MainScreen extends StatefulWidget {
